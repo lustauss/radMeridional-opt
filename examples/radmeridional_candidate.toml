@@ -13,10 +13,10 @@ mpi_ranks = 8
 threads_per_rank = 1
 
 [execution]
-backend = "local"
+backend = "slurm"
 
 [[candidate]]
-id = "testCandidate"
+id = "testCandidate_slurm"
 
 [candidate.parameters]
 alpha_1_0 = 90.0

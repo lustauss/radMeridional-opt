@@ -1,6 +1,6 @@
 [run]
 directory = "runs/radmeridional_optimization"
-scratch_directory = "ws_optScratch"
+scratch_directory = "ws_optScratch/radmeridional_optimization"
 
 [case]
 name = "radmeridional"
@@ -22,4 +22,5 @@ generations = 2
 differential_weight = 0.8
 crossover_rate = 0.9
 topology = "fully_connected"
+initial_population_file = "../start_db.json"
 
