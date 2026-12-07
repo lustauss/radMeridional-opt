@@ -676,7 +676,9 @@ class radMeridional:
         
         # number of mesh block faces which will be part of the meanplane
         #  starts from 0
-        nMeanplaneBlocks = 3
+        #nMeanplaneBlocks = 3
+        nMeanplaneBlocks = configB["nMeanplaneBlocks"]
+
         
         if tERounded == True:
             
@@ -691,17 +693,7 @@ class radMeridional:
               aFOne = self.aF[label+"_blade"],
               aFTwo = self.aF[label+"_meshBlock"],
               splitDim = 0,
-              splits = [
-                [0.00, 0.02],
-                [0.02, 0.10],
-                [0.10, 0.30],
-                [0.30, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.70],
-                [0.70, 0.90],
-                [0.90, 0.98],
-                [0.98, 1.00],
-              ],
+              splits = configB["splits"]
             ).buildExtract(self.container) 
             
 
@@ -723,10 +715,10 @@ class radMeridional:
               label =label+"_meshBlockCurve_in",
               surf = dtOO.vec3dSurfaceTwoD.DownCast(
                 dtOO.vec3dTransVolThreeD.MustConstDownCast(
-                  self.aF[label+"_meshBlock_3"]
+                  self.aF[label+"_meshBlock_"+str(int(nMeanplaneBlocks))]
                 ).constPtrVec3dTwoD( 3 )
               ),
-              thickness = 0.02,
+              thickness = 0.04,
               splitDim = 1,
               segPercent = 1,
             ).buildExtract(self.container) 
@@ -739,15 +731,7 @@ class radMeridional:
               aFOne = self.aF[label+"_blade"],
               aFTwo = self.aF[label+"_meshBlock"],
               splitDim = 0,
-              splits = [
-                [0.00, 0.10],
-                [0.10, 0.30],
-                [0.30, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.70],
-                [0.70, 0.90],
-                [0.90, 1.00],
-              ],
+              splits = configB["splits"],
               tEMeshBlockThickness = meshBlock_thickness,
               meanplaneFromBlocks = True,
               meanplaneExtOut = 0.02,
@@ -1032,26 +1016,16 @@ class radMeridional:
             nMeanplaneBlocks = nMeanplaneBlocks,
             blade = self.aG["xyz_"+label+"_blade"],
             nBoundaryLayers = 15,
-            nElementsSpanwise = 50,
+            nElementsSpanwise = 60,
             nElementsNormal = 6,
             firstElementSizeHubToShroud = 0.001,
             firstElementSizeNormalBlade = 0.001,
-            bladeHubElementSize = scaOneD_scaCurve2dOneDPointConstruct(
-                [
-                   dtOO.dtPoint2(0.00, 0.002),
-                   dtOO.dtPoint2(0.01, 0.003),
-                   dtOO.dtPoint2(0.05, 0.014),
-                   dtOO.dtPoint2(0.10, 0.015),
-                   dtOO.dtPoint2(0.45, 0.003),
-                   dtOO.dtPoint2(0.50, 0.002),
-                   dtOO.dtPoint2(0.55, 0.003),
-                   dtOO.dtPoint2(0.90, 0.015),
-                   dtOO.dtPoint2(0.95, 0.014),
-                   dtOO.dtPoint2(0.99, 0.003),
-                   dtOO.dtPoint2(1.00, 0.002),
-                ], 1
-            )(),
-            bladeHubElementScale = 0.3,
+            bladeHubElementSize = configB["bladeHubElementSize"],
+            bladeShroudElementSize = configB["bladeShroudElementSize"],
+            bladeHubElementScale = configB["bladeShroudElementScale"],
+            bladeShroudElementScale = configB["bladeShroudElementScale"],
+            #setBladeNE = "hub",
+            setBladeNE = "shroud",
             charLengthMax=0.03,
             charLengthMin=0.015,
             meshTEBlocks = not(tERounded),
@@ -1414,6 +1388,25 @@ class radMeridional:
         iterations as a laminar simulation. Afterwards, it is switched to turbulent
         mode.
         """
+
+        # Create an object of the separator calculation
+        mp = dtMeanplaneSeparator(
+            case = self.cDir_,
+            debug = True
+        )
+
+        for reg in [
+            ("gv_mesh", "Z"),
+            ("ru_mesh", "R")
+        ]:
+            # Get separators for mixing plane averaging and change boundary file
+            mp.defineManualMixingplane(
+                regionName=reg[0],
+                planes=40,
+                planesBl=15,
+                stackAxis=reg[1],
+            )
+
         try:
             #
             # Create an FoamCase object of foamlib to control the simulation; the
