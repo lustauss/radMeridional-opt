@@ -1022,7 +1022,7 @@ class radMeridional:
             firstElementSizeNormalBlade = 0.001,
             bladeHubElementSize = configB["bladeHubElementSize"],
             bladeShroudElementSize = configB["bladeShroudElementSize"],
-            bladeHubElementScale = configB["bladeShroudElementScale"],
+            bladeHubElementScale = configB["bladeHubElementScale"],
             bladeShroudElementScale = configB["bladeShroudElementScale"],
             #setBladeNE = "hub",
             setBladeNE = "shroud",

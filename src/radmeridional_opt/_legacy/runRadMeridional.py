@@ -157,6 +157,10 @@ class Config():
             "interface_curvature" : [[0.0, 0.5, 1],
                                      [0.0, 0.5, -1],],
         }
+        
+        from dtOOPythonApp.builder import (
+            scaOneD_scaCurve2dOneDPointConstruct
+        )
 
         # Straight Guide Vane Configuration
         self.configGuideVane = {
@@ -338,7 +342,7 @@ class Config():
                    dtOO.dtPoint2(1.00, 0.001),
                 ], 1
             )(),
-            "bladeHubElementScale" : 0.3,
+            "bladeHubElementScale" : 0.2,
             "bladeShroudElementScale" : 0.2,
         }
     
