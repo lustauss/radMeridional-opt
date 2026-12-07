@@ -1366,10 +1366,11 @@ class radMeridional:
                 axis = dtOO.dtVector3(0,0,1),
                 origin = dtOO.dtPoint3(0,0,0),
                 stackAxis = "R",
-                discretization = "userDefined",
-                planes = 40,
-                planesBl = 15,
-                gradingIf = "false"
+                discretization = "shadowPatch"
+                #discretization = "userDefined",
+                #planes = 40,
+                #planesBl = 15,
+                #gradingIf = "false"
               ),
               
               # draft tube
@@ -1445,7 +1446,7 @@ class radMeridional:
               }
 
             fc.control_dict['DebugSwitches'] = {
-                  'mixingInterfacePolyPatch': 2
+                  'mixingInterfacePatch': 2
                 }
             fc.control_dict['writeInterval'] = 100
             fc.control_dict['endTime'] = 500

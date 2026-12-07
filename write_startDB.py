@@ -27,7 +27,7 @@ def read_phi_file(filename):
 
     return np.array(times), np.array(phi)
 
-results = "./examples/runs/radmeridional_optimization/results.jsonl"
+results = "./examples/runs/radmeridional_initial/results.jsonl"
 
 nInit = 0
 db = {}
@@ -57,7 +57,8 @@ with open(results, "r") as f:
                 # Convert dictionary values into a list
                 parameter_list = list(parameters.values())
                 
-                db["initial_"+str(int(nInit))] = [
+                db[candidate_id] = [
+                #db["initial_"+str(int(nInit))] = [
                     parameter_list,
                     objective
                 ]
