@@ -31,6 +31,7 @@ class ParameterDefinition:
 #   ParameterDefinition(name, lower_bound, upper_bound)
 #)
 PARAMETERS = (
+
     ParameterDefinition("alpha_1_0", 85.0, 95.0),
     ParameterDefinition("alpha_1_1", 70.0, 80.0),
     ParameterDefinition("alpha_1_2", 47.0, 57.0),
@@ -38,17 +39,37 @@ PARAMETERS = (
     ParameterDefinition("alpha_2_0", 40.0, 50.0),
     ParameterDefinition("alpha_2_1", 22.0, 32.0),
     ParameterDefinition("alpha_2_2", 20.0, 30.0),
-    ParameterDefinition("alpha_2_3", 8.00, 12.0),
+    ParameterDefinition("alpha_2_3", 9.50, 12.0),
 
     ParameterDefinition("ratioX_0", 0.60, 0.70),
     ParameterDefinition("ratioX_1", 0.60, 0.70),
     ParameterDefinition("ratioX_2", 0.10, 0.20),
-    ParameterDefinition("ratioX_3", 0.19, 0.29),
+    ParameterDefinition("ratioX_3", 0.16, 0.26),
 
     ParameterDefinition("deltaY_0", 0.75, 0.85),
     ParameterDefinition("deltaY_1", 0.70, 0.80),
     ParameterDefinition("deltaY_2", 0.70, 0.80),
-    ParameterDefinition("deltaY_3", 0.48, 0.58),
+    ParameterDefinition("deltaY_3", 0.46, 0.56),
+    
+    ## Old parapeters (about 50% of cases fail)
+    #ParameterDefinition("alpha_1_0", 85.0, 95.0),
+    #ParameterDefinition("alpha_1_1", 70.0, 80.0),
+    #ParameterDefinition("alpha_1_2", 47.0, 57.0),
+
+    #ParameterDefinition("alpha_2_0", 40.0, 50.0),
+    #ParameterDefinition("alpha_2_1", 22.0, 32.0),
+    #ParameterDefinition("alpha_2_2", 20.0, 30.0),
+    #ParameterDefinition("alpha_2_3", 8.00, 12.0),
+
+    #ParameterDefinition("ratioX_0", 0.60, 0.70),
+    #ParameterDefinition("ratioX_1", 0.60, 0.70),
+    #ParameterDefinition("ratioX_2", 0.10, 0.20),
+    #ParameterDefinition("ratioX_3", 0.19, 0.29),
+
+    #ParameterDefinition("deltaY_0", 0.75, 0.85),
+    #ParameterDefinition("deltaY_1", 0.70, 0.80),
+    #ParameterDefinition("deltaY_2", 0.70, 0.80),
+    #ParameterDefinition("deltaY_3", 0.48, 0.58),
 )
 
 class RadMeridionalCase:
