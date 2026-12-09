@@ -1,0 +1,36 @@
+[run]
+directory = "runs/radmeridional_rerun"
+scratch_directory = "ws_optScratch/radmeridional_rerun"
+
+[case]
+name = "radmeridional"
+
+[resources]
+available_cpus = 19
+concurrent_evaluations = 1
+memory_mib_per_evaluation = 9536
+mpi_ranks = 19
+threads_per_rank = 1
+
+[execution]
+backend = "slurm"
+
+[[candidate]]
+id = "rerundidate"
+
+[candidate.parameters]
+alpha_1_0 = 88.87256881805857
+alpha_1_1 = 76.54728131524774
+alpha_1_2 = 54.22522330205902
+alpha_2_0 = 45.433909592578146
+alpha_2_1 = 22.061426119311456
+alpha_2_2 = 24.58136903119396
+alpha_2_3 = 10.242193930329105
+ratioX_0 = 0.6657620442643318
+ratioX_1 = 0.6448637574487713
+ratioX_2 = 0.1253036835134638
+ratioX_3 = 0.207034870332211
+deltaY_0 = 0.7816014105575638
+deltaY_1 = 0.7732893609458533
+deltaY_2 = 0.7475219782349803
+deltaY_3 = 0.5465325021582065
