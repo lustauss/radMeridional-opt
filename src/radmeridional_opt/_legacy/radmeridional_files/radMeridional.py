@@ -676,7 +676,9 @@ class radMeridional:
         
         # number of mesh block faces which will be part of the meanplane
         #  starts from 0
-        nMeanplaneBlocks = 3
+        #nMeanplaneBlocks = 3
+        nMeanplaneBlocks = configB["nMeanplaneBlocks"]
+
         
         if tERounded == True:
             
@@ -691,17 +693,7 @@ class radMeridional:
               aFOne = self.aF[label+"_blade"],
               aFTwo = self.aF[label+"_meshBlock"],
               splitDim = 0,
-              splits = [
-                [0.00, 0.02],
-                [0.02, 0.10],
-                [0.10, 0.30],
-                [0.30, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.70],
-                [0.70, 0.90],
-                [0.90, 0.98],
-                [0.98, 1.00],
-              ],
+              splits = configB["splits"]
             ).buildExtract(self.container) 
             
 
@@ -723,7 +715,7 @@ class radMeridional:
               label =label+"_meshBlockCurve_in",
               surf = dtOO.vec3dSurfaceTwoD.DownCast(
                 dtOO.vec3dTransVolThreeD.MustConstDownCast(
-                  self.aF[label+"_meshBlock_3"]
+                  self.aF[label+"_meshBlock_"+str(int(nMeanplaneBlocks))]
                 ).constPtrVec3dTwoD( 3 )
               ),
               thickness = 0.02,
@@ -739,15 +731,7 @@ class radMeridional:
               aFOne = self.aF[label+"_blade"],
               aFTwo = self.aF[label+"_meshBlock"],
               splitDim = 0,
-              splits = [
-                [0.00, 0.10],
-                [0.10, 0.30],
-                [0.30, 0.45],
-                [0.45, 0.55],
-                [0.55, 0.70],
-                [0.70, 0.90],
-                [0.90, 1.00],
-              ],
+              splits = configB["splits"],
               tEMeshBlockThickness = meshBlock_thickness,
               meanplaneFromBlocks = True,
               meanplaneExtOut = 0.02,
@@ -1032,26 +1016,16 @@ class radMeridional:
             nMeanplaneBlocks = nMeanplaneBlocks,
             blade = self.aG["xyz_"+label+"_blade"],
             nBoundaryLayers = 15,
-            nElementsSpanwise = 50,
+            nElementsSpanwise = 60,
             nElementsNormal = 6,
             firstElementSizeHubToShroud = 0.001,
             firstElementSizeNormalBlade = 0.001,
-            bladeHubElementSize = scaOneD_scaCurve2dOneDPointConstruct(
-                [
-                   dtOO.dtPoint2(0.00, 0.002),
-                   dtOO.dtPoint2(0.01, 0.003),
-                   dtOO.dtPoint2(0.05, 0.014),
-                   dtOO.dtPoint2(0.10, 0.015),
-                   dtOO.dtPoint2(0.45, 0.003),
-                   dtOO.dtPoint2(0.50, 0.002),
-                   dtOO.dtPoint2(0.55, 0.003),
-                   dtOO.dtPoint2(0.90, 0.015),
-                   dtOO.dtPoint2(0.95, 0.014),
-                   dtOO.dtPoint2(0.99, 0.003),
-                   dtOO.dtPoint2(1.00, 0.002),
-                ], 1
-            )(),
-            bladeHubElementScale = 0.3,
+            bladeHubElementSize = configB["bladeHubElementSize"],
+            bladeShroudElementSize = configB["bladeShroudElementSize"],
+            bladeHubElementScale = configB["bladeHubElementScale"],
+            bladeShroudElementScale = configB["bladeShroudElementScale"],
+            #setBladeNE = "hub",
+            setBladeNE = "shroud",
             charLengthMax=0.03,
             charLengthMin=0.015,
             meshTEBlocks = not(tERounded),
@@ -1272,8 +1246,8 @@ class radMeridional:
                   "libmixingPlane.so",
                 ]
               )
-            + ofOpenFOAMCase_setupWrapper.decomposeParDict(nCores, 'scotch')
-            #+ ofOpenFOAMCase_setupWrapper.decomposeParDict(nCores, 'metis')
+            #+ ofOpenFOAMCase_setupWrapper.decomposeParDict(nCores, 'scotch')
+            + ofOpenFOAMCase_setupWrapper.decomposeParDict(nCores, 'metis')
             + ofOpenFOAMCase_setupWrapper.fvSchemes()
             + ofOpenFOAMCase_setupWrapper.fvSolution()
             + ofOpenFOAMCase_setupWrapper.transportModel()
@@ -1414,6 +1388,25 @@ class radMeridional:
         iterations as a laminar simulation. Afterwards, it is switched to turbulent
         mode.
         """
+
+        # Create an object of the separator calculation
+        mp = dtMeanplaneSeparator(
+            case = self.cDir_,
+            debug = True
+        )
+
+        for reg in [
+            ("gv_mesh", "Z"),
+            ("ru_mesh", "R")
+        ]:
+            # Get separators for mixing plane averaging and change boundary file
+            mp.defineManualMixingplane(
+                regionName=reg[0],
+                planes=40,
+                planesBl=15,
+                stackAxis=reg[1],
+            )
+
         try:
             #
             # Create an FoamCase object of foamlib to control the simulation; the
@@ -1513,9 +1506,9 @@ class radMeridional:
         _g = 9.81
         for var in ["U", "p",]:
           for patch in [
-                  #"gv_mesh_inlet", "gv_mesh_outlet", 
+                  "gv_mesh_inlet", "gv_mesh_outlet", 
                   "ru_mesh_inlet", "ru_mesh_outlet", 
-                  #"dt_mesh_inlet", "dt_mesh_outlet"
+                  "dt_mesh_inlet", "dt_mesh_outlet"
                 ]:
             fc.run(["patchToCsv", var, patch])
         
@@ -1543,13 +1536,62 @@ class radMeridional:
         #    dtDeveloping(self.cDir_+"/postProcessing/PT_dt_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) 
         #)
 
+        Q_gv_in = np.abs(
+            dtScalarDeveloping( 
+                dtDeveloping(self.cDir_+"/postProcessing/Q_gv_mesh_inlet").Read(pattern={"*.dat": ":,1:"}) 
+            ).MeanLast(100)
+        )
+        Q_gv_out = np.abs(
+            dtScalarDeveloping( 
+                dtDeveloping(self.cDir_+"/postProcessing/Q_gv_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) 
+            ).MeanLast(100)
+        )
+
+        Q_ru_in = np.abs(
+            dtScalarDeveloping( 
+                dtDeveloping(self.cDir_+"/postProcessing/Q_ru_mesh_inlet").Read(pattern={"*.dat": ":,1:"}) 
+            ).MeanLast(100)
+        )
         Q_ru_out = dtScalarDeveloping( 
             dtDeveloping(self.cDir_+"/postProcessing/Q_ru_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) 
         )
         Q_ru = np.abs(Q_ru_out.MeanLast(100))
         changeLastQ_ru = np.abs(Q_ru_out.ChangeLast(100))
 
-        
+        Q_dt_in = np.abs(
+            dtScalarDeveloping( 
+                dtDeveloping(self.cDir_+"/postProcessing/Q_dt_mesh_inlet").Read(pattern={"*.dat": ":,1:"}) 
+            ).MeanLast(100)
+        )
+        Q_dt_out = np.abs(
+            dtScalarDeveloping( 
+                dtDeveloping(self.cDir_+"/postProcessing/Q_dt_mesh_outlet").Read(pattern={"*.dat": ":,1:"}) 
+            ).MeanLast(100)
+        )
+        nBGv = 24
+        nBRu = 15
+        relTol = 0.01
+
+        conservGv = np.isclose(Q_gv_in, Q_gv_out, rtol=relTol, atol=0)
+        conservGv2Ru = np.isclose(Q_gv_out*nBGv, Q_ru_in*nBRu, rtol=relTol, atol=0)
+        conservRu = np.isclose(Q_ru_in, Q_ru, rtol=relTol, atol=0)
+        conservRu2Dt = np.isclose(Q_ru*nBRu, Q_dt_in, rtol=relTol, atol=0)
+        conservDt = np.isclose(Q_dt_in, Q_dt_out, rtol=relTol, atol=0)
+
+        self.conservationOk_ = all([
+            conservGv,
+            conservGv2Ru,
+            conservRu,
+            conservRu2Dt,
+            conservDt
+        ])
+
+        logging.info("Q-Conservation Gv :       %s" % conservGv)
+        logging.info("Q-Conservation Gv -> Ru : %s" % conservGv2Ru)
+        logging.info("Q-Conservation Ru :       %s" % conservRu)
+        logging.info("Q-Conservation Ru -> Dt : %s" % conservRu2Dt)
+        logging.info("Q-Conservation Dt :       %s" % conservDt)
+
         #dh_gv0 = (pT_gv_out.MeanLast(100) - pT_gv_in.MeanLast(100))/_g
         self.dh_ru_ = (pT_ru_out.MeanLast(100) - pT_ru_in.MeanLast(100))/_g
 
@@ -1615,7 +1657,7 @@ class radMeridional:
     def GiveFitness(self):
         
 
-        if self.objectiveOk_ and self.convergenceOk_:
+        if self.objectiveOk_ and self.conservationOk_ and self.convergenceOk_:
             
             # desired runner head in optimal operation point
             dh_ru_opt = 200
@@ -1626,6 +1668,8 @@ class radMeridional:
 
         else:
             fit = 0.0
+            if not self.conservationOk_:
+                fit = fit + 4.0
             if not self.objectiveOk_:
                 fit = fit + 3.0
             if not self.convergenceOk_:
@@ -1642,6 +1686,7 @@ class radMeridional:
         # Return fitness value
         #
         return fit, fitness_extra
+    
 
     def delete_case(self):
       label = "of_"

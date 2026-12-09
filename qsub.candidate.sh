@@ -15,7 +15,8 @@ hostname
 date
 
 # run 
-hydroflow-opt run examples/radmeridional_rerunCandidate.toml
+#hydroflow-opt run examples/radmeridional_rerunCandidate.toml
+hydroflow-opt run examples/radmeridional_candidate.toml
 
 date
 

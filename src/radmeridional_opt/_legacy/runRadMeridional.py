@@ -158,6 +158,10 @@ class Config():
                                      [0.0, 0.5, -1],],
         }
 
+        from dtOOPythonApp.builder import (
+            scaOneD_scaCurve2dOneDPointConstruct
+        )
+
         # Straight Guide Vane Configuration
         self.configGuideVane = {
             "label" : "gv",
@@ -179,7 +183,43 @@ class Config():
             "u_te" : [1.00],
 
             "orientation" : -1,
+            "splits" : [
+                ([0.00, 0.015], np.pi/180 * 125),
+                ([0.015, 0.03], np.pi/180 * 107.5),
+                [0.03, 0.175],
+                #[0.10, 0.25],
+                [0.175, 0.45],
+                [0.45, 0.55],
+                [0.55, 0.825],
+                ([0.825, 0.97], np.pi/180 * 72.5),
+                ([0.97, 0.985], np.pi/180 * 55),
+                [0.985, 1.00],
+            ],
+            "nMeanplaneBlocks" : 3,
+            "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.001),
+                   dtOO.dtPoint2(0.01, 0.001),
+                   dtOO.dtPoint2(0.03, 0.003),
+                   dtOO.dtPoint2(0.10, 0.010),
+                   dtOO.dtPoint2(0.40, 0.010),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.010),
+                   dtOO.dtPoint2(0.90, 0.010),
+                   dtOO.dtPoint2(0.97, 0.003),
+                   dtOO.dtPoint2(0.99, 0.001),
+                   dtOO.dtPoint2(1.00, 0.001),
+                ], 1
+            )(),
+            "bladeShroudElementSize" : None,
+            "bladeHubElementScale" : 0.3,
+            "bladeShroudElementScale" : None,
         }
+        self.configGuideVane["bladeShroudElementSize"] = self.configGuideVane["bladeHubElementSize"]
+        self.configGuideVane["bladeShroudElementScale"] = self.configGuideVane["bladeHubElementScale"]
+
         # Case - Fitted to blade
         self.configRunner = {
             "label" : "ru",
@@ -255,7 +295,55 @@ class Config():
 
             "adjustRadius" : True,
             "orientation" : 1,
-
+                        "splits" : [
+                ([0.00, 0.015], np.pi/180 * 100),
+                ([0.015, 0.1], np.pi/180 * 90),
+                [0.1, 0.30],
+                #[0.10, 0.25],
+                [0.30, 0.45],
+                [0.45, 0.55],
+                [0.55, 0.70],
+                ([0.70, 0.90], np.pi/180 * 80),
+                ([0.90, 0.985], np.pi/180 * 70),
+                [0.985, 1.00],
+            ],
+            "nMeanplaneBlocks" : 3,
+            "bladeHubElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.001),
+                   dtOO.dtPoint2(0.01, 0.004),
+                   dtOO.dtPoint2(0.10, 0.008),
+                   dtOO.dtPoint2(0.25, 0.015),
+                   dtOO.dtPoint2(0.40, 0.008),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.008),
+                   dtOO.dtPoint2(0.75, 0.015),
+                   dtOO.dtPoint2(0.90, 0.008),
+                   dtOO.dtPoint2(0.99, 0.002),
+                   dtOO.dtPoint2(1.00, 0.001),
+                ], 1
+            )(),
+            "bladeShroudElementSize" : scaOneD_scaCurve2dOneDPointConstruct(
+                [
+                   dtOO.dtPoint2(0.00, 0.001),
+                   dtOO.dtPoint2(0.01, 0.004),
+                   dtOO.dtPoint2(0.10, 0.008),
+                   dtOO.dtPoint2(0.25, 0.015),
+                   dtOO.dtPoint2(0.40, 0.008),
+                   dtOO.dtPoint2(0.45, 0.003),
+                   dtOO.dtPoint2(0.50, 0.002),
+                   dtOO.dtPoint2(0.55, 0.003),
+                   dtOO.dtPoint2(0.60, 0.008),
+                   dtOO.dtPoint2(0.75, 0.015),
+                   dtOO.dtPoint2(0.90, 0.008),
+                   dtOO.dtPoint2(0.99, 0.002),
+                   dtOO.dtPoint2(1.00, 0.001),
+                ], 1
+            )(),
+            "bladeHubElementScale" : 0.2,
+            "bladeShroudElementScale" : 0.2,
         }
     
     def getConfig(self):
